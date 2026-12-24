@@ -3,8 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>e-mobilwerkstatt Chat</title>
-
+  <title>Wattson - E-Mobilwerkstatt</title>
   <script src="https://cdn.platform.openai.com/deployments/chatkit/chatkit.js" async></script>
 </head>
 
@@ -14,6 +13,9 @@
   <openai-chatkit id="my-chat" style="height:100vh;display:block;"></openai-chatkit>
 
   <script>
+    // Nur diese Seiten duerfen Fragen an den Chat schicken
+    const ERLAUBT = ["https://e-mobilwerkstatt.de", "https://www.e-mobilwerkstatt.de"];
+
     async function getClientSecret(currentClientSecret) {
       const storedUserId = localStorage.getItem("chat_user_id");
 
@@ -38,14 +40,41 @@
       return data.client_secret;
     }
 
-    // Script lädt async, also warten bis <openai-chatkit> bereit ist
+    function melden(typ) {
+      if (window.parent === window) return;
+      ERLAUBT.forEach((o) => { try { window.parent.postMessage({ typ }, o); } catch (e) {} });
+    }
+
+    // Script laedt async, also warten bis <openai-chatkit> bereit ist
     function initWhenReady() {
       const chatkit = document.getElementById("my-chat");
-      if (chatkit && typeof chatkit.setOptions === "function") {
-        chatkit.setOptions({ api: { getClientSecret } });
+      if (!chatkit || typeof chatkit.setOptions !== "function") {
+        setTimeout(initWhenReady, 100);
         return;
       }
-      setTimeout(initWhenReady, 100);
+
+      chatkit.addEventListener("chatkit.ready", () => melden("wattson-bereit"));
+
+      window.addEventListener("message", (e) => {
+        if (!ERLAUBT.includes(e.origin) || !e.data || e.data.typ !== "wattson-frage") return;
+        const text = String(e.data.text || "").slice(0, 300);
+        if (text) chatkit.sendUserMessage({ text, newThread: true });
+      });
+
+      chatkit.setOptions({
+        api: { getClientSecret },
+        locale: "de",
+        startScreen: {
+          greeting: "Hallo, ich bin Wattson. Was ist mit Ihrem Fahrzeug los?",
+          prompts: [
+            { label: "Was kostet ein Batterie-Check?", prompt: "Was kostet ein Batterie-Check?" },
+            { label: "Meine Reichweite sinkt", prompt: "Meine Reichweite sinkt. Woran kann das liegen?" },
+            { label: "Fehlermeldung im Display", prompt: "Ich habe eine Fehlermeldung im Display. Was soll ich tun?" }
+          ]
+        },
+        composer: { placeholder: "Ihre Frage zum Tesla \u2026" },
+        disclaimer: { text: "Wattson ist eine KI und kann sich irren." }
+      });
     }
 
     initWhenReady();
