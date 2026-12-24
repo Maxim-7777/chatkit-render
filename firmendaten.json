@@ -1,0 +1,11 @@
+{
+  "adresse": "Steppacher Str. 2, 86391 Stadtbergen",
+  "oeffnungszeiten": "Mo–Do 8:00–12:00 und 13:00–17:00, Fr 8:00–12:00, Sa/So geschlossen",
+  "telefon": "+49 176 11005050",
+  "email": "info@e-mobilwerkstatt.de",
+  "urlaub": {
+    "von": "2026-12-21",
+    "bis": "2027-01-11",
+    "zusatz": "Wegen sehr großer Nachfrage kann die Bearbeitung von Anfragen danach etwas länger dauern."
+  }
+}

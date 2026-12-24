@@ -1,7 +1,8 @@
 import express from "express";
+import { chat } from "./wattson.js";
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "60kb" }));
 app.use(express.static("public"));
 
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
@@ -32,6 +33,9 @@ async function createSession(userId) {
 
   return await resp.json();
 }
+
+// Neuer Wattson
+app.post("/api/chat", chat);
 
 // Start Session
 app.post("/api/chatkit/start", async (req, res) => {
