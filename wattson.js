@@ -78,7 +78,7 @@ export async function chat(req, res) {
     const antwort = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
-      body: JSON.stringify({ model: MODELL, instructions: anweisungen(), input: verlauf, reasoning: { effort: "low" }, max_output_tokens: 3000 }),
+      body: JSON.stringify({ model: MODELL, instructions: anweisungen(), input: verlauf, store: false, reasoning: { effort: "low" }, max_output_tokens: 3000 }),
       signal: AbortSignal.timeout(45000)
     });
     if (!antwort.ok) throw new Error(`OpenAI ${antwort.status}: ${(await antwort.text()).slice(0, 400)}`);
