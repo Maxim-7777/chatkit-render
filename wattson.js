@@ -24,8 +24,9 @@ export function anweisungen(jetzt = new Date()) {
     urlaub =
       `URLAUB: Wir haben vom ${datumDE(u.von)} bis einschließlich ${datumDE(u.bis)} Urlaub und sind nicht erreichbar, ` +
       `auch nicht per Telefon, WhatsApp oder E-Mail. Ab dem ${ab} sind wir wieder da. ${u.zusatz || ""}\n` +
-      "Weise während des Urlaubs bei Terminen, Anfragen, Anrufen und WhatsApp kurz darauf hin. " +
-      "Das Kontaktformular kann trotzdem genutzt werden.";
+      "Weise während des Urlaubs einmal pro Gespräch in einem kurzen Satz darauf hin, wenn es um Termine, Anfragen oder Kontakt geht. " +
+      "Biete während des Urlaubs weder WhatsApp noch Anrufe an, auch nicht in der Abschlussfrage. " +
+      `Verweise stattdessen auf das Kontaktformular; Antworten kommen ab dem ${ab}. Online-Termine über die Links sind weiter möglich.`;
   }
   const tag = new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", weekday: "long" }).format(jetzt);
   return vorlage
